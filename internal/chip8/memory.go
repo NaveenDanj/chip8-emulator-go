@@ -19,6 +19,6 @@ func (m *MemoryModule) MemReset() {
 
 func (m *MemoryModule) MemLoadROM(romData []byte) {
 	for i, b := range romData {
-		m.Memory[0x200+uint16(i)] = b
+		m.Memory[uint16(i)] = b
 	}
 }
