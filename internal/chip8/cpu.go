@@ -1,5 +1,7 @@
 package chip8
 
+import "math/rand"
+
 type CPUModule struct {
 	V          [16]byte
 	Index      uint16
@@ -122,6 +124,16 @@ func (cpu *CPUModule) ExecuteInstruction(instruction uint16, a uint8, b uint8, c
 	case 0xA:
 		value := uint16(instruction & 0x0FFF)
 		cpu.Index = value
+	case 0xB:
+		address := uint16(instruction & 0x0FFF)
+		cpu.PC = address + uint16(cpu.V[0])
+		is_pc_modified = true
+	case 0xC:
+		randomValue := rand.Uint32() % 256
+		cpu.V[b] = byte(randomValue) & byte(instruction&0x00FF)
+	case 0xD:
+		// Draw sprite at (V[b], V[c]) with height d
+		// cpu.Memory.DrawSprite(cpu.V[b], cpu.V[c], cpu.Index, d)
 	default:
 		// Handle unknown opcode
 		panic("Unknown opcode")
