@@ -10,6 +10,8 @@ type CPUModule struct {
 	DelayTimer byte
 	SoundTimer byte
 	Memory     *MemoryModule
+	Display    *DisplayModule
+	Keyboard   *KeyboardModule
 }
 
 func (cpu *CPUModule) FetchInstruction() uint16 {
@@ -132,8 +134,40 @@ func (cpu *CPUModule) ExecuteInstruction(instruction uint16, a uint8, b uint8, c
 		randomValue := rand.Uint32() % 256
 		cpu.V[b] = byte(randomValue) & byte(instruction&0x00FF)
 	case 0xD:
-		// Draw sprite at (V[b], V[c]) with height d
-		// cpu.Memory.DrawSprite(cpu.V[b], cpu.V[c], cpu.Index, d)
+		x := cpu.V[b]
+		y := cpu.V[c]
+		height := d
+
+		spriteData := make([]byte, height)
+		for i := 0; i < int(height); i++ {
+			spriteData[i] = cpu.Memory.MemReadByte(cpu.Index + uint16(i))
+		}
+
+		isCollide := cpu.Display.DrawSprite(x, y, spriteData)
+
+		if isCollide {
+			cpu.V[15] = 1
+		} else {
+			cpu.V[15] = 0
+		}
+
+	case 0xE:
+		switch instruction & 0x00FF {
+		case 0x9E:
+			if cpu.Keyboard.IsKeyPressed(cpu.V[b]) {
+				cpu.PC += 4
+			}
+			is_pc_modified = true
+
+		case 0xA1:
+			if !cpu.Keyboard.IsKeyPressed(cpu.V[b]) {
+				cpu.PC += 4
+			}
+			is_pc_modified = true
+		default:
+			panic("Unknown opcode")
+		}
+
 	default:
 		// Handle unknown opcode
 		panic("Unknown opcode")
