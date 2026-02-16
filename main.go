@@ -21,7 +21,7 @@ func main() {
 
 	cpu.Init()
 	go timers.StartTimers()
-	loadRomIntoMemory("./roms/IBM_Logo.ch8", memory)
+	loadRomIntoMemory("./roms/3-corax.ch8", memory)
 
 	emu := &emulator.Emulator{
 		CPU:      cpu,

@@ -21,6 +21,7 @@ func (e *Emulator) Update() error {
 	for i := 0; i < 1000; i++ {
 		e.CPU.CPUCycle()
 	}
+	e.Keyboard.UpdateKeys()
 
 	return nil
 }

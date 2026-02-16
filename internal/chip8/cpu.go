@@ -29,6 +29,7 @@ func NewCPUModule(memory *MemoryModule, display *DisplayModule, keyboard *Keyboa
 		Display:  display,
 		Keyboard: keyboard,
 		Stack:    stack,
+		Timers:   timers,
 	}
 }
 
@@ -39,7 +40,6 @@ func (cpu *CPUModule) Init() {
 func (cpu *CPUModule) FetchInstruction() uint16 {
 	highByte := cpu.Memory.MemReadByte(cpu.PC)
 	lowByte := cpu.Memory.MemReadByte(cpu.PC + 1)
-	cpu.PC += 2
 	return uint16(highByte)<<8 | uint16(lowByte)
 }
 
@@ -76,6 +76,7 @@ func (cpu *CPUModule) ExecuteInstruction(instruction uint16, a uint8, b uint8, c
 
 	case 0x2:
 		address := instruction & 0x0FFF
+		cpu.Stack.Push(cpu.PC)
 		cpu.PC = address
 		is_pc_modified = true
 
@@ -89,7 +90,7 @@ func (cpu *CPUModule) ExecuteInstruction(instruction uint16, a uint8, b uint8, c
 	case 0x4:
 		value := byte(instruction & 0x00FF)
 
-		if a != value {
+		if cpu.V[b] != value {
 			cpu.PC += 4
 		}
 		is_pc_modified = true
@@ -147,7 +148,7 @@ func (cpu *CPUModule) ExecuteInstruction(instruction uint16, a uint8, b uint8, c
 		case 0xE:
 			cpu.V[b] = cpu.V[c]
 			cpu.V[b] <<= 1
-			cpu.V[15] = (cpu.V[c] & 0x80) >> 7 //might be wrong.. will have to check later
+			cpu.V[15] = (cpu.V[c] & 0x80) >> 7
 		default:
 			panic("Unknown opcode")
 		}
