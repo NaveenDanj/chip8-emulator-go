@@ -3,15 +3,30 @@ package chip8
 import "math/rand"
 
 type CPUModule struct {
-	V          [16]byte
-	Index      uint16
-	PC         uint16
-	Stack      StackModule
-	DelayTimer byte
-	SoundTimer byte
-	Memory     *MemoryModule
-	Display    *DisplayModule
-	Keyboard   *KeyboardModule
+	V        [16]byte
+	Index    uint16
+	PC       uint16
+	Stack    StackModule
+	Timers   *TimerModule
+	Memory   *MemoryModule
+	Display  *DisplayModule
+	Keyboard *KeyboardModule
+}
+
+func NewCPUModule(memory *MemoryModule, display *DisplayModule, keyboard *KeyboardModule, timers *TimerModule) *CPUModule {
+
+	stack := StackModule{
+		Stack:        [16]uint16{},
+		StackPointer: 0,
+	}
+
+	return &CPUModule{
+		PC:       0x200,
+		Memory:   memory,
+		Display:  display,
+		Keyboard: keyboard,
+		Stack:    stack,
+	}
 }
 
 func (cpu *CPUModule) FetchInstruction() uint16 {
@@ -171,7 +186,7 @@ func (cpu *CPUModule) ExecuteInstruction(instruction uint16, a uint8, b uint8, c
 	case 0xF:
 		switch instruction & 0x00FF {
 		case 0x07:
-			cpu.V[b] = cpu.DelayTimer
+			cpu.V[b] = cpu.Timers.DelayTimer
 		case 0x0A:
 			keyPressed := false
 			for i := 0; i < 16; i++ {
@@ -185,9 +200,9 @@ func (cpu *CPUModule) ExecuteInstruction(instruction uint16, a uint8, b uint8, c
 				cpu.PC -= 2
 			}
 		case 0x15:
-			cpu.DelayTimer = cpu.V[b]
+			cpu.Timers.DelayTimer = cpu.V[b]
 		case 0x18:
-			cpu.SoundTimer = cpu.V[b]
+			cpu.Timers.SoundTimer = cpu.V[b]
 		case 0x1E:
 			cpu.Index += uint16(cpu.V[b])
 		case 0x29:

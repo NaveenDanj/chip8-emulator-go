@@ -28,6 +28,10 @@ var keyMap = map[ebiten.Key]byte{
 	ebiten.KeyV: 0xF,
 }
 
+func NewKeyboardModule() *KeyboardModule {
+	return &KeyboardModule{}
+}
+
 func (k *KeyboardModule) KeyPress(key uint8) {
 	if key < 16 {
 		k.KeyState[key] = true

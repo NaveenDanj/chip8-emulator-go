@@ -4,6 +4,10 @@ type DisplayModule struct {
 	Screen [32][64]byte
 }
 
+func NewDisplayModule() *DisplayModule {
+	return &DisplayModule{}
+}
+
 func (d *DisplayModule) ClearScreen() {
 	d.Screen = [32][64]byte{}
 }

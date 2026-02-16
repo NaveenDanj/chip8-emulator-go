@@ -7,6 +7,10 @@ type TimerModule struct {
 	SoundTimer byte
 }
 
+func NewTimerModule() *TimerModule {
+	return &TimerModule{}
+}
+
 func (c *TimerModule) StartTimers() {
 	ticker := time.NewTicker(time.Second / 60)
 

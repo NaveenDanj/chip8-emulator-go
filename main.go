@@ -1,26 +1,27 @@
 package main
 
 import (
-	"fmt"
+	"github.com/naveendanj/chip8-go/internal/chip8"
 )
 
 func main() {
-	var counter int = 0
+	memory := chip8.NewMemoryModule()
+	display := chip8.NewDisplayModule()
+	keyboard := chip8.NewKeyboardModule()
+	timers := chip8.NewTimerModule()
+	cpu := chip8.NewCPUModule(memory, display, keyboard, timers)
 
-	go runner()
+	go timerRunner(timers)
 
 	for {
-		fmt.Printf("Counter value is %d \n", counter)
-		counter++
-
-		if counter > 10000 {
-			counter = 0
-		}
+		keyboard.UpdateKeys()
+		cpu.CPUCycle()
 	}
+
 }
 
-func runner() {
+func timerRunner(timer *chip8.TimerModule) {
 	for {
-		fmt.Println("This line will never run!!")
+		timer.StartTimers()
 	}
 }

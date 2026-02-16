@@ -4,6 +4,10 @@ type MemoryModule struct {
 	Memory [4096]byte
 }
 
+func NewMemoryModule() *MemoryModule {
+	return &MemoryModule{}
+}
+
 func (m *MemoryModule) MemReadByte(address uint16) byte {
 	return m.Memory[address]
 }
