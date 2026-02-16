@@ -1,6 +1,9 @@
 package chip8
 
-import "math/rand"
+import (
+	"fmt"
+	"math/rand"
+)
 
 type CPUModule struct {
 	V        [16]byte
@@ -239,7 +242,14 @@ func (cpu *CPUModule) IncrementProgramCounter() {
 }
 
 func (cpu *CPUModule) CPUCycle() {
+	fmt.Printf("PC: %04X, Instruction: %04X\n", cpu.PC)
 	instruction := cpu.FetchInstruction()
 	a, b, c, d := cpu.DecodeInstruction(instruction)
 	cpu.ExecuteInstruction(instruction, a, b, c, d)
+
+	if cpu.PC >= 4096 {
+		fmt.Println("Program counter out of bounds, resetting to 0x200")
+		cpu.PC = 0x200
+	}
+
 }
