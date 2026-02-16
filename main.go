@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"os"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/naveendanj/chip8-go/internal/chip8"
@@ -10,13 +11,17 @@ import (
 )
 
 func main() {
+
 	memory := chip8.NewMemoryModule()
 	display := chip8.NewDisplayModule()
 	keyboard := chip8.NewKeyboardModule()
 	timers := chip8.NewTimerModule()
 	cpu := chip8.NewCPUModule(memory, display, keyboard, timers)
-
 	renderer := renderer.NewRenderer(display)
+
+	cpu.Init()
+	go timers.StartTimers()
+	loadRomIntoMemory("./roms/IBM_Logo.ch8", memory)
 
 	emu := &emulator.Emulator{
 		CPU:      cpu,
@@ -32,4 +37,17 @@ func main() {
 	if err := ebiten.RunGame(emu); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func loadRomIntoMemory(path string, memory *chip8.MemoryModule) {
+
+	file_data, err := os.ReadFile(path)
+	if err != nil {
+		log.Fatalf("Failed to read ROM file: %s", path)
+	}
+
+	for i, b := range file_data {
+		memory.MemWriteByte(uint16(i+0x200), b)
+	}
+
 }

@@ -1,6 +1,8 @@
 package emulator
 
 import (
+	"image/color"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/naveendanj/chip8-go/internal/chip8"
 	"github.com/naveendanj/chip8-go/internal/renderer"
@@ -16,15 +18,15 @@ type Emulator struct {
 
 func (e *Emulator) Update() error {
 
-	for i := 0; i < 10; i++ {
+	for i := 0; i < 1000; i++ {
 		e.CPU.CPUCycle()
 	}
 
-	e.Timers.StartTimers()
 	return nil
 }
 
 func (e *Emulator) Draw(screen *ebiten.Image) {
+	screen.Fill(color.Black)
 	e.Renderer.Draw(screen)
 }
 

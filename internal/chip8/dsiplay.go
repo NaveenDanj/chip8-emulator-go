@@ -13,23 +13,20 @@ func (d *DisplayModule) ClearScreen() {
 }
 
 func (d *DisplayModule) DrawSprite(x, y byte, spriteData []byte) bool {
-
-	isCollide := false
-
+	collided := false
 	for row, spriteByte := range spriteData {
-
 		for col := 0; col < 8; col++ {
-			if (spriteByte & (0x80 >> col)) != 0 {
-				if d.GetPixel((x+byte(col))%64, (y+byte(row))%32) == 1 {
-					isCollide = true
+			if spriteByte&(0x80>>col) != 0 {
+				px := (x + byte(col)) % 64
+				py := (y + byte(row)) % 32
+				if d.Screen[py][px] == 1 {
+					collided = true
 				}
-				d.TogglePixel((x+byte(col))%64, (y+byte(row))%32)
+				d.Screen[py][px] ^= 1
 			}
 		}
-
 	}
-
-	return isCollide
+	return collided
 }
 
 func (d *DisplayModule) GetPixel(x, y byte) byte {

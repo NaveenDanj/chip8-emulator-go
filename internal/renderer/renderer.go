@@ -14,18 +14,17 @@ var pixel *ebiten.Image
 type Renderer struct {
 	Display *chip8.DisplayModule
 	Scale   int
+	pixel   *ebiten.Image
 }
 
 func NewRenderer(display *chip8.DisplayModule) *Renderer {
+	pixel = ebiten.NewImage(SCALE, SCALE)
+	pixel.Fill(color.White)
 	return &Renderer{
 		Display: display,
 		Scale:   SCALE,
+		pixel:   pixel,
 	}
-}
-
-func (r *Renderer) Init() {
-	pixel = ebiten.NewImage(r.Scale, r.Scale)
-	pixel.Fill(color.White)
 }
 
 func (r *Renderer) Draw(screen *ebiten.Image) {
@@ -36,7 +35,7 @@ func (r *Renderer) Draw(screen *ebiten.Image) {
 			if r.Display.Screen[y][x] == 1 {
 				op := &ebiten.DrawImageOptions{}
 				op.GeoM.Translate(float64(x*r.Scale), float64(y*r.Scale))
-				screen.DrawImage(pixel, op)
+				screen.DrawImage(r.pixel, op)
 			}
 		}
 	}

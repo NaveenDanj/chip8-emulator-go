@@ -32,6 +32,10 @@ func NewCPUModule(memory *MemoryModule, display *DisplayModule, keyboard *Keyboa
 	}
 }
 
+func (cpu *CPUModule) Init() {
+	cpu.LoadFontset()
+}
+
 func (cpu *CPUModule) FetchInstruction() uint16 {
 	highByte := cpu.Memory.MemReadByte(cpu.PC)
 	lowByte := cpu.Memory.MemReadByte(cpu.PC + 1)
@@ -51,15 +55,23 @@ func (cpu *CPUModule) ExecuteInstruction(instruction uint16, a uint8, b uint8, c
 	is_pc_modified := false
 	switch a {
 	case 0x0:
-		// Clear the display
-		// cpu.Memory.ClearDisplay()
-		// cpu.PC += 2
-	case 0x1:
-		returnAddress, err := cpu.Stack.Pop()
-		if err != nil {
-			panic("Stack underflow: cannot return from subroutine, stack is empty")
+
+		switch instruction {
+		case 0x00E0:
+			cpu.Display.ClearScreen()
+		case 0x00EE:
+			returnAddress, err := cpu.Stack.Pop()
+			if err != nil {
+				panic("Stack underflow: cannot return from subroutine")
+			}
+			cpu.PC = returnAddress
+		default:
+			panic(fmt.Sprintf("Unknown 0x0 opcode: %04X", instruction))
 		}
-		cpu.PC = returnAddress
+
+	case 0x1:
+		address := instruction & 0x0FFF
+		cpu.PC = address
 		is_pc_modified = true
 
 	case 0x2:
@@ -69,7 +81,10 @@ func (cpu *CPUModule) ExecuteInstruction(instruction uint16, a uint8, b uint8, c
 
 	case 0x3:
 		value := byte(instruction & 0x00FF)
-		cpu.V[b] = value
+		if cpu.V[b] == value {
+			cpu.PC += 4
+		}
+		is_pc_modified = true
 
 	case 0x4:
 		value := byte(instruction & 0x00FF)
@@ -242,14 +257,51 @@ func (cpu *CPUModule) IncrementProgramCounter() {
 }
 
 func (cpu *CPUModule) CPUCycle() {
-	fmt.Printf("PC: %04X, Instruction: %04X\n", cpu.PC)
 	instruction := cpu.FetchInstruction()
+	fmt.Printf("PC: %04X, Instruction: %04X\n", cpu.PC-2, instruction)
 	a, b, c, d := cpu.DecodeInstruction(instruction)
 	cpu.ExecuteInstruction(instruction, a, b, c, d)
+}
 
-	if cpu.PC >= 4096 {
-		fmt.Println("Program counter out of bounds, resetting to 0x200")
-		cpu.PC = 0x200
+func (cpu *CPUModule) LoadFontset() {
+
+	var fontset = [80]byte{
+		// 0
+		0xF0, 0x90, 0x90, 0x90, 0xF0,
+		// 1
+		0x20, 0x60, 0x20, 0x20, 0x70,
+		// 2
+		0xF0, 0x10, 0xF0, 0x80, 0xF0,
+		// 3
+		0xF0, 0x10, 0xF0, 0x10, 0xF0,
+		// 4
+		0x90, 0x90, 0xF0, 0x10, 0x10,
+		// 5
+		0xF0, 0x80, 0xF0, 0x10, 0xF0,
+		// 6
+		0xF0, 0x80, 0xF0, 0x90, 0xF0,
+		// 7
+		0xF0, 0x10, 0x20, 0x40, 0x40,
+		// 8
+		0xF0, 0x90, 0xF0, 0x90, 0xF0,
+		// 9
+		0xF0, 0x90, 0xF0, 0x10, 0xF0,
+		// A
+		0xF0, 0x90, 0xF0, 0x90, 0x90,
+		// B
+		0xE0, 0x90, 0xE0, 0x90, 0xE0,
+		// C
+		0xF0, 0x80, 0x80, 0x80, 0xF0,
+		// D
+		0xE0, 0x90, 0x90, 0x90, 0xE0,
+		// E
+		0xF0, 0x80, 0xF0, 0x80, 0xF0,
+		// F
+		0xF0, 0x80, 0xF0, 0x80, 0x80,
 	}
 
+	start := 0x50
+	for i := 0; i < len(fontset); i++ {
+		cpu.Memory.MemWriteByte(uint16(start+i), fontset[i])
+	}
 }
