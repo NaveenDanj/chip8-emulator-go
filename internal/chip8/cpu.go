@@ -168,6 +168,46 @@ func (cpu *CPUModule) ExecuteInstruction(instruction uint16, a uint8, b uint8, c
 			panic("Unknown opcode")
 		}
 
+	case 0xF:
+		switch instruction & 0x00FF {
+		case 0x07:
+			cpu.V[b] = cpu.DelayTimer
+		case 0x0A:
+			keyPressed := false
+			for i := 0; i < 16; i++ {
+				if cpu.Keyboard.IsKeyPressed(byte(i)) {
+					cpu.V[b] = byte(i)
+					keyPressed = true
+					break
+				}
+			}
+			if !keyPressed {
+				cpu.PC -= 2
+			}
+		case 0x15:
+			cpu.DelayTimer = cpu.V[b]
+		case 0x18:
+			cpu.SoundTimer = cpu.V[b]
+		case 0x1E:
+			cpu.Index += uint16(cpu.V[b])
+		case 0x29:
+			cpu.Index = uint16(cpu.V[b]) * 5
+		case 0x33:
+			value := cpu.V[b]
+			cpu.Memory.MemWriteByte(cpu.Index, value/100)
+			cpu.Memory.MemWriteByte(cpu.Index+1, (value%100)/10)
+			cpu.Memory.MemWriteByte(cpu.Index+2, value%10)
+		case 0x55:
+			for i := uint8(0); i <= b; i++ {
+				cpu.Memory.MemWriteByte(cpu.Index+uint16(i), cpu.V[i])
+			}
+		case 0x65:
+			for i := uint8(0); i <= b; i++ {
+				cpu.V[i] = cpu.Memory.MemReadByte(cpu.Index + uint16(i))
+			}
+		default:
+			panic("Unknown opcode")
+		}
 	default:
 		// Handle unknown opcode
 		panic("Unknown opcode")
